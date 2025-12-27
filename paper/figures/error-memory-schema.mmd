@@ -1,0 +1,43 @@
+%% Error Memory Schema – Mermaid diagram
+%% Render with: mmdc -i error-memory-schema.mmd -o error-memory-schema.png
+
+graph TB
+    subgraph Learner["Learning System"]
+        direction TB
+        Model["Model θ"]
+        Update["Update Rule"]
+    end
+
+    subgraph ErrorMem["Error Memory M"]
+        direction TB
+        E1["e₁: Error Event"]
+        E2["e₂: Error Event"]
+        E3["..."]
+        En["eₙ: Error Event"]
+    end
+
+    subgraph ErrorEvent["Error Event Structure"]
+        direction LR
+        Context["context x"]
+        Action["action a"]
+        Output["output o"]
+        ErrVal["error_value L"]
+        Severity["severity s"]
+    end
+
+    Input["Input xₜ"] --> Model
+    Model --> Output2["Output oₜ"]
+    Output2 --> Loss["Loss L(xₜ)"]
+    
+    Loss -->|"L > τ"| Record["Record Error"]
+    Record --> ErrorMem
+    
+    ErrorMem -->|"sample(k)"| Sampled["Sampled Errors"]
+    Sampled --> Update
+    Loss --> Update
+    
+    Update -->|"θ ← θ - η∇L(xₜ) - λΣ∇L(eᵢ)"| Model
+
+    style ErrorMem fill:#ffe6e6
+    style Model fill:#e6f3ff
+    style Update fill:#e6ffe6
